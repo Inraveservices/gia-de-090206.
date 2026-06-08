@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ГИА ДЭ 09.02.06 — Командник ALT Linux</title>
+<style>
+:root {
+  --bg:#0b1120; --panel:#111827; --panel2:#172033; --line:#334155; --text:#e5e7eb;
+  --muted:#94a3b8; --accent:#facc15; --blue:#38bdf8; --green:#22c55e; --red:#ef4444;
+  --code:#050816; --shadow: 0 18px 60px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:radial-gradient(circle at 20% 0%,#172554 0,#0b1120 34%,#020617 100%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.65}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(15,23,42,.92);border-right:1px solid var(--line);backdrop-filter:blur(14px);padding:18px 14px;z-index:5}
+.logo{padding:10px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.logo b{display:block;color:var(--accent);font-size:18px} .logo span{color:var(--muted);font-size:12px}
+.nav-title{margin:18px 10px 8px;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.nav a{display:block;padding:7px 10px;border-radius:9px;color:#cbd5e1;font-size:14px;border-left:3px solid transparent}
+.nav a:hover,.nav a.active{background:#1e293b;color:white;border-left-color:var(--accent);text-decoration:none}
+.main{padding:30px 36px 70px;max-width:1180px;width:100%}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);background:linear-gradient(135deg,rgba(30,41,59,.98),rgba(2,6,23,.96));border-radius:26px;padding:34px;margin-bottom:22px;box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;right:-100px;top:-120px;width:360px;height:360px;background:radial-gradient(circle,rgba(250,204,21,.13),transparent 70%);border-radius:50%}
+h1{margin:0 0 8px;font-size:36px;line-height:1.1;color:white} .subtitle{margin:0;color:var(--muted);font-size:17px;max-width:850px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px} .badge{font-size:12px;border:1px solid #475569;background:#0f172a;color:var(--accent);border-radius:999px;padding:5px 10px;font-weight:700}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 22px} .search{flex:1;min-width:260px;background:#0f172a;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.btn{background:#facc15;color:#111827;border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer} .btn.secondary{background:#1e293b;color:#e2e8f0;border:1px solid #475569}
+.card{border:1px solid var(--line);background:rgba(17,24,39,.94);border-radius:18px;margin:16px 0;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.card h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--accent);font-size:24px} .card h3{color:var(--blue);font-size:18px;margin:20px 0 8px} .card p{margin:8px 0;color:#dbeafe}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px} .mini{background:#0f172a;border:1px solid var(--line);border-radius:14px;padding:14px}
+.table-wrap{overflow:auto;margin:12px 0;border:1px solid var(--line);border-radius:14px} table{border-collapse:collapse;width:100%;font-size:14px;min-width:700px} th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top} th{background:#0f172a;color:var(--accent)} tr:nth-child(even) td{background:rgba(15,23,42,.55)}
+pre{position:relative;background:var(--code);border:1px solid #25324a;border-radius:14px;padding:42px 14px 14px;margin:12px 0;overflow:auto;color:#a5f3fc;font:13px/1.55 Consolas,'JetBrains Mono','Courier New',monospace;white-space:pre}
+.copy{position:absolute;top:9px;right:9px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:9px;padding:6px 9px;cursor:pointer;font-size:12px}
+.copy.ok{background:#166534;border-color:#22c55e;color:white} code.inline,code:not(pre code){background:#0f172a;border:1px solid #334155;color:#facc15;border-radius:6px;padding:2px 6px;font-size:.92em}
+.note,.warn,.err{border-left:5px solid;padding:12px 14px;border-radius:0 12px 12px 0;margin:12px 0;background:#0f172a} .note{border-color:var(--blue)} .warn{border-color:var(--accent)} .err{border-color:var(--red)}
+details{border:1px solid var(--line);border-radius:14px;background:#0f172a;margin:10px 0;overflow:hidden} summary{cursor:pointer;padding:12px 14px;font-weight:800;color:var(--accent)} details .inside{padding:0 14px 14px}
+.step{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:50%;background:var(--accent);color:#0f172a;font-weight:900;font-size:15px}
+.checklist{columns:2;list-style:none;padding-left:0} .checklist li{break-inside:avoid;margin:5px 0;padding-left:26px;position:relative} .checklist li:before{content:'☐';position:absolute;left:0;color:var(--accent)}
+.mobile-menu{display:none;position:fixed;left:14px;top:14px;z-index:20;border:1px solid var(--line);background:#111827;color:var(--accent);border-radius:12px;width:44px;height:44px;font-size:22px}
+.footer{color:#94a3b8;text-align:center;margin-top:28px}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.sidebar{position:fixed;left:0;top:0;transform:translateX(-105%);transition:.25s;width:300px}.sidebar.open{transform:none}.main{padding:74px 14px 40px}.mobile-menu{display:block} h1{font-size:28px} .checklist{columns:1}}
+@media print{body{background:white;color:#111}.sidebar,.toolbar,.mobile-menu,.copy{display:none!important}.layout{display:block}.main{max-width:none;padding:0}.card,.hero{break-inside:avoid;background:white;color:#111;box-shadow:none}pre{white-space:pre-wrap;color:#111;background:#f8fafc}}
+</style>
+</head>
+<body>
+<button class="mobile-menu" id="mobileMenu">☰</button>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="logo"><b>ГИА ДЭ 09.02.06</b><span>Командник-сайт · ALT Linux</span></div>
+  <nav class="nav" id="nav">
+    <div class="nav-title">Начало</div>
+    <a href="#intro">Как пользоваться</a><a href="#vars">Таблица переменных</a><a href="#addresses">Адресация</a>
+    <div class="nav-title">Модуль 1</div>
+    <a href="#m1-1">1. Hostname/IP</a><a href="#m1-2">2. NAT</a><a href="#m1-3">3. Users/sudo</a><a href="#m1-4">4. VLAN</a><a href="#m1-5">5. SSH</a><a href="#m1-6">6. GRE</a><a href="#m1-7">7. OSPF</a><a href="#m1-8">8. DHCP</a><a href="#m1-9">9. DNS</a><a href="#m1-10">10. Timezone</a><a href="#m1-final">Финальная проверка</a>
+    <div class="nav-title">Модуль 2</div>
+    <a href="#m2-start">Старт</a><a href="#m2-1">1. Samba DC</a><a href="#m2-2">2. RAID</a><a href="#m2-3">3. NFS</a><a href="#m2-4">4. Chrony</a><a href="#m2-5">5. Ansible</a><a href="#m2-6">6. Docker</a><a href="#m2-7">7. Apache/MariaDB</a><a href="#m2-8">8. DNAT</a><a href="#m2-9">9-10. Nginx/auth</a><a href="#m2-11">11. Browser</a>
+    <div class="nav-title">Помощь</div>
+    <a href="#emergency">Аварийная диагностика</a><a href="#report">Отчёт</a>
+  </nav>
+</aside>
+<main class="main">
+<section class="hero" id="top">
+  <h1>ГИА ДЭ 09.02.06 — командник</h1>
+  <p class="subtitle">Сайт-шпаргалка для тренировки модулей 1–2: команды, проверки, подстановка IP и аварийная диагностика. Сначала сеть и ping, потом службы.</p>
+  <div class="badges"><span class="badge">ALT Linux</span><span class="badge">NetworkManager</span><span class="badge">nftables</span><span class="badge">FRR/OSPF</span><span class="badge">bind</span><span class="badge">Docker</span></div>
+</section>
+<div class="toolbar"><input class="search" id="search" placeholder="Быстрый поиск: DNS, OSPF, DHCP, docker, ошибка..."/><button class="btn" onclick="window.print()">Печать / PDF</button><a class="btn secondary" href="assets/komandnik_v2.pdf" download>Скачать PDF v2</a><a class="btn secondary" href="assets/shpargalka_v4_podstanovka.pdf" download>Скачать шпаргалку v4</a></div>
+<section id="intro" class="card"><h2>📖 Как пользоваться</h2>
+<p><b>Правило:</b> команды можно брать отсюда, но IP-адреса и интерфейсы всегда сверяй с заданием и выводом <code>ip -br -c a</code>.</p>
+<div class="grid"><div class="mini"><b>1. Понять интерфейсы</b><br><code>ip -br -c a</code>, <code>nmcli dev status</code></div><div class="mini"><b>2. Поставить IP</b><br><code>nmtui</code> или <code>nmcli</code></div><div class="mini"><b>3. Проверить ping</b><br>свой шлюз → сосед → удалённый сервер</div><div class="mini"><b>4. Потом службы</b><br><code>systemctl status</code>, <code>journalctl</code></div></div>
+<pre><button class="copy" type="button">Копировать</button><code>sudo -i
+ip -br -c a
+ip r
+nmcli con show
+nmcli dev status
+systemctl status NetworkManager
+ping -c 3 СВОЙ_ШЛЮЗ
+
+# Если служба не запускается
+systemctl status ИМЯ_СЛУЖБЫ
+journalctl -xeu ИМЯ_СЛУЖБЫ</code></pre>
+<div class="note">💡 Если не работает служба, но нет ping до шлюза — сначала чини сеть, а не службу.</div>
+</section>
+<section id="vars" class="card"><h2>🧩 Таблица переменных: что выписать перед настройкой</h2>
+<div class="warn">Заполни эти значения из задания. Потом подставляй их в команды вместо примеров.</div>
+<div class="table-wrap"><table><thead><tr><th>Переменная</th><th>Что это</th><th>Где используется</th></tr></thead><tbody>
+<tr><td><code>IF_INTERNET</code></td><td>Интерфейс ISP в интернет/DHCP</td><td>NAT на ISP</td></tr>
+<tr><td><code>IF_HQ_WAN</code></td><td>Интерфейс HQ-RTR к ISP</td><td>NAT/GRE на HQ-RTR</td></tr>
+<tr><td><code>IF_BR_WAN</code></td><td>Интерфейс BR-RTR к ISP</td><td>NAT/GRE на BR-RTR</td></tr>
+<tr><td><code>IF_HQ_TRUNK</code></td><td>Интерфейс HQ-RTR в сторону VLAN/HQ-сети</td><td>VLAN100/200/999</td></tr>
+<tr><td><code>HQ_RTR_WAN_IP</code></td><td>IP HQ-RTR со стороны ISP</td><td>GRE, DNAT</td></tr>
+<tr><td><code>BR_RTR_WAN_IP</code></td><td>IP BR-RTR со стороны ISP</td><td>GRE, DNAT</td></tr>
+<tr><td><code>VLAN100_GW</code></td><td>Шлюз HQ-SRV</td><td>VLAN100, DNS, ping</td></tr>
+<tr><td><code>VLAN200_GW</code></td><td>Шлюз HQ-CLI</td><td>DHCP</td></tr>
+<tr><td><code>HQ_SRV_IP</code></td><td>IP HQ-SRV</td><td>DNS, NFS, web, SSH</td></tr>
+<tr><td><code>BR_SRV_IP</code></td><td>IP BR-SRV</td><td>DNS, Docker, SSH</td></tr>
+</tbody></table></div>
+</section>
+<section id="addresses" class="card"><h2>📌 Рабочие адреса из тренировки</h2>
+<div class="table-wrap"><table><thead><tr><th>Сеть</th><th>Пример</th><th>Замена на экзамене</th></tr></thead><tbody>
+<tr><td>ISP ↔ HQ</td><td>172.16.1.1/28 ↔ 172.16.1.2/28</td><td>Брать из таблицы задания</td></tr>
+<tr><td>ISP ↔ BR</td><td>172.16.2.1/28 ↔ 172.16.2.2/28</td><td>Брать из таблицы задания</td></tr>
+<tr><td>VLAN100</td><td>192.168.100.1/27, HQ-SRV 192.168.100.2/27</td><td>Сеть сервера HQ</td></tr>
+<tr><td>VLAN200</td><td>192.168.200.1/28, HQ-CLI DHCP</td><td>Сеть клиента HQ</td></tr>
+<tr><td>VLAN999</td><td>192.168.99.1/29</td><td>Сеть управления</td></tr>
+<tr><td>BR LAN</td><td>192.168.4.1/28, BR-SRV 192.168.4.2/28</td><td>Сеть филиала</td></tr>
+<tr><td>GRE</td><td>10.10.10.1/30 ↔ 10.10.10.2/30</td><td>Туннельная сеть</td></tr>
+</tbody></table></div>
+<div class="warn">На реальном билете адреса могут быть другими. Не меняется логика: шлюз сервера — IP роутера в той же сети.</div>
+</section>
+<section id="m1-1" class="card module1"><h2><span class="step">1</span>Модуль 1: Hostname + IP</h2>
+<p><b>Где:</b> все ВМ. <b>Смысл:</b> поставить FQDN и настроить NetworkManager.</p>
+<pre><button class="copy" type="button">Копировать</button><code>apt-get update -y
+apt-get install nano NetworkManager-tui -y
+systemctl enable --now NetworkManager
+
+hostnamectl set-hostname isp.au-team.irpo &amp;&amp; exec bash
+hostnamectl set-hostname hq-rtr.au-team.irpo &amp;&amp; exec bash
+hostnamectl set-hostname br-rtr.au-team.irpo &amp;&amp; exec bash
+hostnamectl set-hostname hq-srv.au-team.irpo &amp;&amp; exec bash
+hostnamectl set-hostname br-srv.au-team.irpo &amp;&amp; exec bash
+hostnamectl set-hostname hq-cli.au-team.irpo &amp;&amp; exec bash
+
+hostname
+hostname -f
+nmtui</code></pre>
+<details><summary>IP через nmcli</summary><div class="inside"><pre><button class="copy" type="button">Копировать</button><code>nmcli con show
+nmcli con mod &quot;Wired connection 1&quot; ipv4.method manual
+nmcli con mod &quot;Wired connection 1&quot; ipv4.addresses HQ_SRV_IP/МАСКА
+nmcli con mod &quot;Wired connection 1&quot; ipv4.gateway VLAN100_GW
+nmcli con mod &quot;Wired connection 1&quot; ipv4.dns HQ_SRV_IP
+nmcli con up &quot;Wired connection 1&quot;
+
+ip -br -c a
+ip r
+ping -c 3 VLAN100_GW</code></pre></div></details>
+<div class="err">❌ Не путай имя интерфейса <code>ens19</code> и имя подключения <code>Wired connection 1</code>.</div>
+</section>
+<section id="m1-2" class="card module1"><h2><span class="step">2</span>NAT / доступ в интернет</h2>
+<p><b>Где:</b> ISP, HQ-RTR, BR-RTR. <b>Смысл:</b> включить маршрутизацию и masquerade на внешнем интерфейсе.</p>
+<pre><button class="copy" type="button">Копировать</button><code>nano /etc/net/sysctl.conf
+# добавить/изменить:
+net.ipv4.ip_forward = 1
+
+sysctl -p
+sysctl net.ipv4.ip_forward
+apt-get install nftables -y
+nano /etc/nftables/nftables.nft</code></pre>
+<pre><button class="copy" type="button">Копировать</button><code>#!/usr/sbin/nft -f
+
+table inet filter {
+  chain input { type filter hook input priority 0; }
+  chain forward { type filter hook forward priority 0; }
+  chain output { type filter hook output priority 0; }
+}
+
+table inet nat {
+  chain postrouting {
+    type nat hook postrouting priority srcnat;
+    oifname &quot;ВНЕШНИЙ_ИНТЕРФЕЙС&quot; masquerade
+  }
+}
+
+systemctl enable --now nftables
+systemctl restart nftables
+nft list ruleset
+ping -c 3 8.8.8.8</code></pre>
+<div class="err">❌ Главная ошибка — неправильный <code>oifname</code>. На ISP это интерфейс в интернет, на роутерах — интерфейс к ISP.</div>
+</section>
+<section id="m1-3" class="card module1"><h2><span class="step">3</span>Пользователи + sudo</h2>
+<pre><button class="copy" type="button">Копировать</button><code># HQ-SRV и BR-SRV
+useradd sshuser -u 2026 -U
+passwd sshuser
+usermod -aG wheel sshuser
+EDITOR=nano visudo
+# добавить:
+sshuser ALL=(ALL:ALL) NOPASSWD: ALL
+
+# HQ-RTR и BR-RTR
+useradd net_admin -U
+passwd net_admin
+usermod -aG wheel net_admin
+EDITOR=nano visudo
+# добавить:
+net_admin ALL=(ALL:ALL) NOPASSWD: ALL
+
+id sshuser
+id net_admin
+su - sshuser
+sudo whoami</code></pre>
+<div class="err">❌ Команда должна быть <code>usermod -aG wheel</code>, именно с <code>-a</code>.</div>
+</section>
+<section id="m1-4" class="card module1"><h2><span class="step">4</span>VLAN 100/200/999</h2>
+<p><b>Где:</b> HQ-RTR, HQ-SRV, HQ-CLI. VLAN100 — сервер, VLAN200 — клиент, VLAN999 — управление.</p>
+<pre><button class="copy" type="button">Копировать</button><code># Через nmtui
+nmtui
+# Edit a connection -&gt; Add -&gt; VLAN
+# Parent = интерфейс в нужную сеть / trunk
+# VLAN id = 100/200/999
+# IP = из таблицы задания</code></pre>
+<details open><summary>VLAN через nmcli</summary><div class="inside"><pre><button class="copy" type="button">Копировать</button><code># HQ-RTR: dev IF_HQ_TRUNK заменить на parent-интерфейс
+nmcli con add type vlan con-name vlan100 ifname vlan100 dev IF_HQ_TRUNK id 100 ip4 VLAN100_GW/МАСКА
+nmcli con add type vlan con-name vlan200 ifname vlan200 dev IF_HQ_TRUNK id 200 ip4 VLAN200_GW/МАСКА
+nmcli con add type vlan con-name vlan999 ifname vlan999 dev IF_HQ_TRUNK id 999 ip4 MGMT_GW/МАСКА
+nmcli con up vlan100
+nmcli con up vlan200
+nmcli con up vlan999
+
+# HQ-SRV
+nmcli con add type vlan con-name vlan100 ifname vlan100 dev IF_HQ_SRV id 100 ip4 HQ_SRV_IP/МАСКА gw4 VLAN100_GW
+nmcli con mod vlan100 ipv4.dns HQ_SRV_IP
+nmcli con up vlan100
+
+# HQ-CLI
+nmcli con add type vlan con-name vlan200 ifname vlan200 dev IF_HQ_CLI id 200
+nmcli con mod vlan200 ipv4.method auto
+nmcli con up vlan200
+
+ip -br -c a
+ping -c 3 VLAN100_GW
+ping -c 3 VLAN200_GW</code></pre></div></details>
+<div class="err">❌ Если VLAN не пингуется — почти всегда выбран не тот parent-интерфейс.</div>
+</section>
+<section id="m1-5" class="card module1"><h2><span class="step">5</span>Безопасный SSH 2026</h2>
+<p><b>Где:</b> HQ-SRV и BR-SRV.</p>
+<pre><button class="copy" type="button">Копировать</button><code>nano /etc/openssh/sshd_config
+# поставить/проверить:
+Port 2026
+AllowUsers sshuser
+MaxAuthTries 2
+Banner /etc/ssh_banner
+PermitRootLogin no
+PasswordAuthentication yes
+
+nano /etc/ssh_banner
+########################
+# Authorized access only
+########################
+
+systemctl enable --now sshd
+systemctl restart sshd
+ss -tulpn | grep 2026
+ssh sshuser@localhost -p 2026
+ssh sshuser@IP_СЕРВЕРА -p 2026</code></pre>
+<div class="err">❌ После смены порта всегда проверяй с <code>-p 2026</code>.</div>
+</section>
+<section id="m1-6" class="card module1"><h2><span class="step">6</span>GRE-туннель</h2>
+<p><b>Где:</b> HQ-RTR и BR-RTR. OSPF дальше пойдёт через <code>tun1</code>.</p>
+<pre><button class="copy" type="button">Копировать</button><code># HQ-RTR
+nmcli con add type ip-tunnel con-name tun1 ifname tun1 mode gre local HQ_RTR_WAN_IP remote BR_RTR_WAN_IP dev IF_HQ_WAN ip4 10.10.10.1/30
+nmcli con mod tun1 ip-tunnel.ttl 64
+nmcli con up tun1
+
+# BR-RTR
+nmcli con add type ip-tunnel con-name tun1 ifname tun1 mode gre local BR_RTR_WAN_IP remote HQ_RTR_WAN_IP dev IF_BR_WAN ip4 10.10.10.2/30
+nmcli con mod tun1 ip-tunnel.ttl 64
+nmcli con up tun1
+
+ip -br -c a
+ip tunnel show
+ping -c 3 10.10.10.1
+ping -c 3 10.10.10.2</code></pre>
+<div class="err">❌ GRE не заработает, если роутеры не пингуют внешние WAN-IP друг друга.</div>
+</section>
+<section id="m1-7" class="card module1"><h2><span class="step">7</span>OSPF / FRR</h2>
+<pre><button class="copy" type="button">Копировать</button><code>apt-get update -y
+apt-get install frr -y
+nano /etc/frr/daemons
+# поставить:
+ospfd=yes
+systemctl enable --now frr
+systemctl restart frr</code></pre>
+<details open><summary>HQ-RTR</summary><div class="inside"><pre><button class="copy" type="button">Копировать</button><code>vtysh
+conf t
+router ospf
+passive-interface default
+network VLAN100_NET area 0
+network VLAN200_NET area 0
+network VLAN999_NET area 0
+network 10.10.10.0/30 area 0
+area 0 authentication
+exit
+interface tun1
+no ip ospf network broadcast
+ip ospf network point-to-point
+no ip ospf passive
+ip ospf authentication
+ip ospf authentication-key P@ssw0rd
+exit
+do wr mem
+exit
+systemctl restart frr</code></pre></div></details>
+<details><summary>BR-RTR</summary><div class="inside"><pre><button class="copy" type="button">Копировать</button><code>vtysh
+conf t
+router ospf
+passive-interface default
+network BR_LAN_NET area 0
+network 10.10.10.0/30 area 0
+area 0 authentication
+exit
+interface tun1
+no ip ospf network broadcast
+ip ospf network point-to-point
+no ip ospf passive
+ip ospf authentication
+ip ospf authentication-key P@ssw0rd
+exit
+do wr mem
+exit
+systemctl restart frr</code></pre></div></details>
+<pre><button class="copy" type="button">Копировать</button><code>vtysh -c &quot;show ip ospf neighbor&quot;
+vtysh -c &quot;show ip route&quot;
+# Если соседства нет:
+ping -c 3 10.10.10.1
+ping -c 3 10.10.10.2
+journalctl -xeu frr</code></pre>
+</section>
+<section id="m1-8" class="card module1"><h2><span class="step">8</span>DHCP для HQ-CLI</h2>
+<pre><button class="copy" type="button">Копировать</button><code>apt-get install dhcp-server -y
+nano /etc/dhcp/dhcpd.conf
+
+subnet VLAN200_NET netmask VLAN200_MASK {
+  range DHCP_START DHCP_END;
+  option routers VLAN200_GW;
+  option domain-name &quot;au-team.irpo&quot;;
+  option domain-name-servers HQ_SRV_IP;
+  default-lease-time 600;
+  max-lease-time 7200;
+}
+
+nano /etc/sysconfig/dhcpd
+DHCPDARGS=vlan200
+
+systemctl enable --now dhcpd
+systemctl restart dhcpd
+systemctl status dhcpd
+journalctl -xeu dhcpd
+
+# на HQ-CLI
+ip -br -c a
+ip r
+ping -c 3 VLAN200_GW</code></pre>
+<div class="err">❌ Если dhcpd падает — неверная subnet/маска или <code>DHCPDARGS</code> указывает не на тот интерфейс.</div>
+</section>
+<section id="m1-9" class="card module1"><h2><span class="step">9</span>DNS bind</h2>
+<p><b>Где:</b> HQ-SRV. Прямая зона <code>au-team.irpo</code> и обратные зоны.</p>
+<pre><button class="copy" type="button">Копировать</button><code>apt-get update -y
+apt-get install bind bind-utils -y
+nano /etc/bind/bind/options.conf</code></pre>
+<pre><button class="copy" type="button">Копировать</button><code>options {
+  directory &quot;/etc/bind/zone&quot;;
+  listen-on { any; };
+  listen-on-v6 { none; };
+  forward only;
+  forwarders { 77.88.8.8; };
+  allow-query { any; };
+  recursion yes;
+};</code></pre>
+<details open><summary>Зоны и записи</summary><div class="inside"><pre><button class="copy" type="button">Копировать</button><code>nano /etc/bind/bind/rfc1912.conf
+zone &quot;au-team.irpo&quot; { type master; file &quot;au-team.irpo&quot;; };
+zone &quot;100.168.192.in-addr.arpa&quot; { type master; file &quot;100.168.192.in-addr.arpa&quot;; };
+zone &quot;200.168.192.in-addr.arpa&quot; { type master; file &quot;200.168.192.in-addr.arpa&quot;; };
+
+cp /etc/bind/bind/zone/empty /etc/bind/bind/zone/au-team.irpo
+nano /etc/bind/bind/zone/au-team.irpo
+
+$TTL 1D
+@ IN SOA au-team.irpo. root.au-team.irpo. (
+  2026061201
+  12H
+  1H
+  1W
+  1H )
+  IN NS au-team.irpo.
+@      IN A HQ_SRV_IP
+hq-srv IN A HQ_SRV_IP
+hq-rtr IN A VLAN100_GW
+br-rtr IN A BR_RTR_LAN_IP
+br-srv IN A BR_SRV_IP
+hq-cli IN A HQ_CLI_IP
+web    IN A IP_ДЛЯ_WEB
+Docker IN A IP_ДЛЯ_DOCKER</code></pre></div></details>
+<pre><button class="copy" type="button">Копировать</button><code>named-checkconf
+named-checkzone au-team.irpo /etc/bind/bind/zone/au-team.irpo
+chown root:named /etc/bind/bind/zone/au-team.irpo
+systemctl enable --now bind
+systemctl restart bind
+host hq-srv.au-team.irpo
+host br-srv.au-team.irpo
+host HQ_SRV_IP</code></pre>
+<div class="err">❌ В DNS важны точки после FQDN: <code>hq-srv.au-team.irpo.</code></div>
+</section>
+<section id="m1-10" class="card module1"><h2><span class="step">10</span>Часовой пояс</h2>
+<pre><button class="copy" type="button">Копировать</button><code>apt-get install tzdata -y
+timedatectl set-timezone Europe/Moscow
+timedatectl
+date</code></pre>
+</section>
+<section id="m1-final" class="card module1"><h2>✅ Модуль 1 — финальная проверка</h2>
+<pre><button class="copy" type="button">Копировать</button><code># HQ-SRV
+ip -br -c a
+ip r
+ping -c 3 VLAN100_GW
+ping -c 3 BR_SRV_IP
+host br-srv.au-team.irpo
+ssh sshuser@localhost -p 2026
+
+# HQ-CLI
+ip -br -c a
+ip r
+ping -c 3 VLAN200_GW
+ping -c 3 HQ_SRV_IP
+host hq-srv.au-team.irpo
+
+# HQ-RTR / BR-RTR
+sysctl net.ipv4.ip_forward
+nft list ruleset
+ip -br -c a
+vtysh -c &quot;show ip ospf neighbor&quot;
+vtysh -c &quot;show ip route&quot;</code></pre>
+</section>
+<section id="m2-start" class="card module2"><h2>🚀 Модуль 2 — стартовая проверка</h2>
+<p>В Модуле 2 сеть обычно уже преднастроена. Не трать время на повтор Модуля 1.</p>
+<pre><button class="copy" type="button">Копировать</button><code>sudo -i
+ip -br -c a
+ip r
+ping -c 3 192.168.0.1
+ping -c 3 192.168.0.65
+ping -c 3 192.168.1.1
+ping -c 3 172.16.4.1
+ping -c 3 172.16.5.1</code></pre>
+</section>
+<section id="m2-1" class="card module2"><h2><span class="step">1</span>Samba DC</h2>
+<div class="warn">На твоём сайте Samba была не сделана. Для оценки 3: не зависай. Если пакеты/команды не совпали — переходи к RAID/NFS/chrony/ansible/web.</div>
+<pre><button class="copy" type="button">Копировать</button><code>apt-cache search samba | head
+which samba-tool
+
+# типовой шаблон, если samba-tool есть
+apt-get install samba samba-dc samba-common-tools krb5-workstation -y
+systemctl stop smb nmb winbind 2&gt;/dev/null
+mv /etc/samba/smb.conf /etc/samba/smb.conf.bak 2&gt;/dev/null
+samba-tool domain provision --use-rfc2307 --realm=AU-TEAM.IRPO --domain=AU-TEAM --server-role=dc --dns-backend=SAMBA_INTERNAL --adminpass=&#x27;P@ssw0rd&#x27;
+systemctl enable --now samba
+samba-tool user create hquser1 P@ssw0rd
+samba-tool group add hq
+samba-tool group addmembers hq hquser1
+samba-tool domain info 127.0.0.1</code></pre>
+</section>
+<section id="m2-2" class="card module2"><h2><span class="step">2</span>RAID0 /dev/md0</h2>
+<pre><button class="copy" type="button">Копировать</button><code>lsblk
+# Не трогать sda, где / и swap
+mdadm --create --verbose /dev/md0 -l 0 -n 2 /dev/sdb /dev/sdc
+cat /proc/mdstat
+mdadm --detail /dev/md0
+mdadm --detail --scan --verbose &gt;&gt; /etc/mdadm.conf
+mkfs.ext4 /dev/md0
+mkdir -p /raid
+mount /dev/md0 /raid
+blkid /dev/md0
+nano /etc/fstab
+# добавить:
+/dev/md0 /raid ext4 defaults,nofail 0 0
+
+lsblk -f
+df -h
+mount -av
+mount | grep raid</code></pre>
+</section>
+<section id="m2-3" class="card module2"><h2><span class="step">3</span>NFS</h2>
+<details open><summary>HQ-SRV</summary><div class="inside"><pre><button class="copy" type="button">Копировать</button><code>apt-get install nfs-utils -y
+mkdir -p /raid/nfs
+chmod -R 777 /raid/nfs
+nano /etc/exports
+# добавить сеть HQ-CLI:
+/raid/nfs HQ_CLI_NET(rw,no_root_squash)
+
+systemctl enable --now nfs-server.service
+systemctl restart nfs-server.service
+exportfs -rav
+exportfs -v
+touch /raid/nfs/test</code></pre></div></details>
+<details><summary>HQ-CLI</summary><div class="inside"><pre><button class="copy" type="button">Копировать</button><code>apt-get update -y
+apt-get install nfs-utils -y
+mkdir -p /mnt/nfs
+chmod -R 777 /mnt/nfs
+nano /etc/fstab
+# добавить:
+HQ_SRV_IP:/raid/nfs /mnt/nfs nfs defaults,_netdev 0 0
+
+mount -av
+ls -la /mnt/nfs
+df -h | grep nfs</code></pre></div></details>
+</section>
+<section id="m2-4" class="card module2"><h2><span class="step">4</span>Chrony</h2>
+<details open><summary>ISP — сервер времени</summary><div class="inside"><pre><button class="copy" type="button">Копировать</button><code>nano /etc/chrony.conf
+server ntp1.uniftri.ru iburst prefer
+driftfile /var/lib/chrony/drift
+makestep 1.0 3
+rtcsync
+local stratum 5
+allow 0.0.0.0/0
+ntsdumpdir /var/lib/chrony
+logdir /var/log/chrony
+
+systemctl enable --now chronyd
+systemctl restart chronyd
+chronyc sources
+chronyc clients</code></pre></div></details>
+<details><summary>Клиенты</summary><div class="inside"><pre><button class="copy" type="button">Копировать</button><code>nano /etc/chrony.conf
+# HQ-клиенты:
+server 172.16.4.14 iburst
+# BR-клиенты:
+server 172.16.5.14 iburst
+
+systemctl enable --now chronyd
+systemctl restart chronyd
+chronyc sources</code></pre></div></details>
+</section>
+<section id="m2-5" class="card module2"><h2><span class="step">5</span>Ansible</h2>
+<pre><button class="copy" type="button">Копировать</button><code># На HQ-RTR и BR-RTR
+systemctl enable --now sshd
+
+# На BR-SRV
+apt-get update -y
+apt-get install ansible sshpass -y
+nano /etc/ansible/ansible.cfg
+[defaults]
+host_key_checking = False
+interpreter_python=auto_silent
+
+nano /etc/ansible/hosts
+[hq]
+172.16.4.1 ansible_user=net_admin ansible_password=P@ssw0rd
+192.168.0.1 ansible_user=sshuser ansible_password=P@ssw0rd ansible_port=2026
+192.168.0.65 ansible_user=sshuser ansible_password=P@ssw0rd
+
+[br]
+192.168.1.30 ansible_user=net_admin ansible_password=P@ssw0rd
+
+ansible all -m ping</code></pre>
+<div class="err">❌ Если сервер SSH на 2026 — в inventory нужен <code>ansible_port=2026</code>.</div>
+</section>
+<section id="m2-6" class="card module2"><h2><span class="step">6</span>Docker + MariaDB на BR-SRV</h2>
+<pre><button class="copy" type="button">Копировать</button><code>apt-get update -y
+apt-get install docker-compose -y
+systemctl enable --now docker
+systemctl status docker
+
+mkdir -p /mnt/cdrom
+lsblk
+mount /dev/sr0 /mnt/cdrom
+ls -la /mnt/cdrom/docker
+cat /mnt/cdrom/docker/site_latest.tar | docker load
+cat /mnt/cdrom/docker/mariadb_latest.tar | docker load
+docker image ls
+nano /root/web.yaml</code></pre>
+<pre><button class="copy" type="button">Копировать</button><code>services:
+  testapp:
+    container_name: testapp
+    image: site:latest
+    restart: always
+    ports:
+      - &quot;8080:8080&quot;
+    environment:
+      DB_HOST: &quot;192.168.1.1&quot;
+      DB_PORT: &quot;3306&quot;
+      DB_NAME: testdb
+      DB_USER: test
+      DB_PASS: P@ssw0rd
+      DB_TYPE: maria
+    depends_on:
+      - db
+
+  db:
+    container_name: db
+    image: mariadb:10.11
+    restart: always
+    ports:
+      - &quot;3306:3306&quot;
+    environment:
+      MARIADB_ROOT_PASSWORD: P@ssw0rd</code></pre>
+<pre><button class="copy" type="button">Копировать</button><code>docker compose -f /root/web.yaml config
+docker compose -f /root/web.yaml up -d
+docker ps
+docker exec -it db mysql -u root -p
+
+CREATE DATABASE testdb;
+CREATE USER &#x27;test&#x27;@&#x27;%&#x27; IDENTIFIED BY &#x27;P@ssw0rd&#x27;;
+GRANT ALL PRIVILEGES ON testdb.* TO &#x27;test&#x27;@&#x27;%&#x27;;
+FLUSH PRIVILEGES;
+quit;
+
+curl http://192.168.1.1:8080</code></pre>
+</section>
+<section id="m2-7" class="card module2"><h2><span class="step">7</span>Apache + MariaDB на HQ-SRV</h2>
+<pre><button class="copy" type="button">Копировать</button><code>apt-get update -y
+apt-get install apache2 -y
+apt-get install mariadb-server mariadb-client -y
+apt-get install php8.1 php8.1-mysqli -y
+systemctl enable --now httpd2
+systemctl enable --now mariadb
+mysql_secure_installation
+# ответы: Enter, n, y, P@ssw0rd, P@ssw0rd, y, y, y, y
+
+mkdir -p /mnt/cdrom
+mount /dev/sr0 /mnt/cdrom
+ls -la /mnt/cdrom/web
+mysql -u root -p
+CREATE DATABASE webdb;
+CREATE USER &#x27;web&#x27;@&#x27;%&#x27; IDENTIFIED BY &#x27;P@ssw0rd&#x27;;
+GRANT ALL PRIVILEGES ON webdb.* TO &#x27;web&#x27;@&#x27;%&#x27;;
+FLUSH PRIVILEGES;
+quit;
+
+mysql -u root -p webdb &lt; /mnt/cdrom/web/dump.sql
+cp /mnt/cdrom/web/index.php /var/www/html/
+cp /mnt/cdrom/web/logo.png /var/www/html/
+nano /var/www/html/index.php
+# $servername=&quot;localhost&quot;; $username=&quot;web&quot;; $password=&quot;P@ssw0rd&quot;; $database=&quot;webdb&quot;;
+mv /var/www/html/index.html /var/www/html/index.html.example
+systemctl restart httpd2
+curl http://192.168.0.1</code></pre>
+</section>
+<section id="m2-8" class="card module2"><h2><span class="step">8</span>Проброс портов DNAT</h2>
+<pre><button class="copy" type="button">Копировать</button><code>nano /etc/nftables/nftables.nft
+
+#!/usr/sbin/nft -f
+
+table inet nat {
+  chain prerouting {
+    type nat hook prerouting priority filter;
+    ip daddr ВНЕШНИЙ_IP_РОУТЕРА tcp dport 8080 dnat ip to ВНУТРЕННИЙ_IP:ВНУТРЕННИЙ_ПОРТ
+    ip daddr ВНЕШНИЙ_IP_РОУТЕРА tcp dport 2026 dnat ip to ВНУТРЕННИЙ_IP:2026
+  }
+  chain postrouting {
+    type nat hook postrouting priority srcnat;
+    oifname &quot;ВНЕШНИЙ_ИНТЕРФЕЙС&quot; masquerade
+  }
+}
+
+systemctl restart nftables
+nft list ruleset
+curl http://172.16.4.1:8080
+curl http://172.16.5.1:8080
+ssh sshuser@172.16.4.1 -p 2026
+ssh sshuser@172.16.5.1 -p 2026</code></pre>
+</section>
+<section id="m2-9" class="card module2"><h2><span class="step">9</span>Nginx reverse proxy + web auth</h2>
+<pre><button class="copy" type="button">Копировать</button><code>apt-get update -y
+apt-get install nginx -y
+# если htpasswd не найден:
+apt-get install apache2-utils -y
+systemctl enable --now nginx
+htpasswd -c /etc/nginx/.htpasswd WEB
+# пароль: P@ssw0rd
+nano /etc/nginx/nginx.conf</code></pre>
+<pre><button class="copy" type="button">Копировать</button><code>events {}
+
+http {
+  server {
+    listen 80;
+    server_name web.au-team.irpo;
+    location / {
+      proxy_pass http://172.16.4.1:8080;
+      auth_basic &quot;Restricted area&quot;;
+      auth_basic_user_file /etc/nginx/.htpasswd;
+    }
+  }
+
+  server {
+    listen 80;
+    server_name docker.au-team.irpo;
+    location / {
+      proxy_pass http://172.16.5.1:8080;
+      auth_basic &quot;Restricted area&quot;;
+      auth_basic_user_file /etc/nginx/.htpasswd;
+    }
+  }
+}
+
+nginx -t
+systemctl restart nginx
+systemctl status nginx</code></pre>
+</section>
+<section id="m2-11" class="card module2"><h2><span class="step">11</span>Яндекс Браузер на HQ-CLI</h2>
+<pre><button class="copy" type="button">Копировать</button><code>apt-get update -y
+apt-get install yandex-browser-stable -y
+yandex-browser-stable --version</code></pre>
+</section>
+<section id="emergency" class="card"><h2>🚨 Аварийная диагностика</h2>
+<div class="table-wrap"><table><thead><tr><th>Проблема</th><th>Что проверить</th><th>Команды</th></tr></thead><tbody>
+<tr><td>Нет ping до шлюза</td><td>IP, маска, VLAN, интерфейс</td><td><code>ip -br -c a</code>, <code>ip r</code>, <code>nmcli dev status</code></td></tr>
+<tr><td>Нет интернета</td><td>ip_forward, NAT, внешний интерфейс</td><td><code>sysctl net.ipv4.ip_forward</code>, <code>nft list ruleset</code></td></tr>
+<tr><td>SSH не работает</td><td>порт 2026, служба, пользователь</td><td><code>ss -tulpn | grep 2026</code>, <code>journalctl -xeu sshd</code></td></tr>
+<tr><td>OSPF без соседа</td><td>GRE ping, tun1 не passive</td><td><code>show ip ospf neighbor</code>, <code>ping 10.10.10.2</code></td></tr>
+<tr><td>DHCP падает</td><td>subnet, DHCPDARGS</td><td><code>journalctl -xeu dhcpd</code></td></tr>
+<tr><td>DNS не отвечает</td><td>синтаксис зоны, точки, bind</td><td><code>named-checkconf</code>, <code>host имя</code></td></tr>
+<tr><td>NFS не монтируется</td><td>exports, сеть клиента, ping</td><td><code>exportfs -v</code>, <code>mount -av</code></td></tr>
+<tr><td>Docker не стартует</td><td>YAML отступы, docker</td><td><code>docker compose config</code>, <code>docker ps</code></td></tr>
+<tr><td>Nginx ошибка</td><td>синтаксис, proxy_pass, auth</td><td><code>nginx -t</code>, <code>systemctl status nginx</code></td></tr>
+</tbody></table></div>
+</section>
+<section id="report" class="card"><h2>📋 Шаблон отчёта</h2>
+<pre><button class="copy" type="button">Копировать</button><code>Модуль 1:
+Настроены hostname/FQDN устройств в домене au-team.irpo.
+Настроена IPv4-адресация согласно таблице задания.
+На ISP/HQ-RTR/BR-RTR включена маршрутизация IPv4 и NAT через nftables.
+На HQ-RTR настроены VLAN 100, 200, 999.
+На серверах создан sshuser, SSH переведён на порт 2026, вход разрешён только sshuser.
+Между HQ-RTR и BR-RTR настроен GRE-туннель и OSPF через tun1.
+На HQ-RTR настроен DHCP для HQ-CLI.
+На HQ-SRV настроен DNS bind с прямой и обратными зонами.
+Проверки: ip -br a, ip r, ping, host, ssh, show ip ospf neighbor.
+
+Модуль 2:
+Создан RAID0 /dev/md0, отформатирован ext4 и смонтирован в /raid.
+Настроен NFS /raid/nfs и автомонтирование на HQ-CLI в /mnt/nfs.
+Настроен chrony: ISP — сервер stratum 5, клиенты синхронизируются.
+На BR-SRV настроен Ansible, проверка ansible all -m ping успешна.
+Развёрнуты Docker-приложение и web-приложение на HQ-SRV.
+Настроены DNAT и nginx reverse proxy/basic auth.
+Проверки: cat /proc/mdstat, exportfs -v, chronyc sources/clients, docker ps, curl, nginx -t.</code></pre>
+</section>
+<div class="footer">Сделано для тренировки. IP и интерфейсы всегда сверять с заданием.</div>
+</main></div>
+<script>
+const sidebar = document.getElementById('sidebar');
+document.getElementById('mobileMenu').addEventListener('click',()=>sidebar.classList.toggle('open'));
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>sidebar.classList.remove('open')));
+
+document.querySelectorAll('pre').forEach(pre=>{
+  const btn = pre.querySelector('.copy');
+  if(!btn) return;
+  btn.addEventListener('click', async ()=>{
+    const txt = pre.querySelector('code').innerText;
+    try{ await navigator.clipboard.writeText(txt); btn.textContent='Скопировано'; btn.classList.add('ok'); setTimeout(()=>{btn.textContent='Копировать'; btn.classList.remove('ok')},1200); }
+    catch(e){ btn.textContent='Ошибка'; }
+  });
+});
+
+const search = document.getElementById('search');
+search.addEventListener('input',()=>{
+  const q = search.value.trim().toLowerCase();
+  document.querySelectorAll('.card').forEach(c=>{
+    c.style.display = !q || c.innerText.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+
+const links = [...document.querySelectorAll('.nav a')];
+const sections = links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.toggle('active', l.getAttribute('href') === '#'+e.target.id));
+    }
+  })
+},{rootMargin:'-35% 0px -60% 0px', threshold:0});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
